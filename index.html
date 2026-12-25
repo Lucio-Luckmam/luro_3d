@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LuRo3D decoração personalizada</title>
+<meta name="description" content="Decoração personalizada em impressão 3D, com o seu nome e do seu jeito. Peça seu orçamento pelo WhatsApp. Entrega sem taxa em Lages.">
+<meta property="og:title" content="LuRo3D: decoração personalizada em impressão 3D">
+<meta property="og:description" content="Decoração personalizada em impressão 3D, com o seu nome e do seu jeito. Peça seu orçamento pelo WhatsApp. Entrega sem taxa em Lages.">
+<meta property="og:locale" content="pt_BR">
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161617);--ink:light-dark(#141414,#f5f5f5);--soft:light-dark(#efeff0,#26272a);--wall2:#3f4146;--acc:#ff7a00;--on:#141414;--line:light-dark(#14141433,#f5f5f544)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(48px,7vw,88px) max(16px,5vw,calc((100vw - 1200px)/2))}
+.wall,footer{background:#000;color:var(--ink);color-scheme:dark}.org{background:#ff8a00;color:var(--ink);color-scheme:light;--acc:#141414;--on:#fff}.soft{background:var(--soft)}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2{font-weight:800;line-height:1.07;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(30px,4vw,44px);max-width:20em}
+h3{font-size:20px;line-height:1.25;font-weight:700}
+p{max-width:62ch}a{color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 26px;border:0;border-radius:14px;background:var(--acc);color:var(--on);font:700 17px/1.2 Rubik,sans-serif;text-decoration:none;text-align:center;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+mark{background:none;color:inherit;border:1.5px dashed currentColor;border-radius:6px;padding:0 6px;font-weight:500;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+[hidden]{display:none!important}
+.pal{display:inline-block}
+.band{position:relative;isolation:isolate}.brilho{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.btn{transition:transform .15s,filter .15s}.btn:active{transform:scale(.97)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#draft{background:#2b2c30;color:#fff;font-size:14px;padding:6px max(16px,5vw);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+#draft span{flex:1 1 200px}
+#draft button{min-height:44px;padding:0 12px;border:1px solid #ffffff66;border-radius:10px;background:none;color:#fff;font:500 14px Rubik,sans-serif;cursor:pointer}
+#draft button[aria-pressed=true]{background:#fff;color:#141414}
+#draft :focus-visible{outline-color:#ff8a00}
+#draft div{display:flex;gap:6px;align-items:center}
+</style>
+<div id="draft" hidden>
+  <span id="count">Rascunho</span>
+  <div role="group" aria-label="Variação do título">Título <button data-h="A">A</button><button data-h="B">B</button><button data-h="C">C</button><button data-h="D">D</button></div>
+  <button id="view" aria-pressed="false">Ver como cliente</button>
+</div>
+
+<style>
+.hero{padding-block:20px clamp(36px,5vw,64px)}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;margin-bottom:clamp(20px,3vw,40px)}
+nav img{width:156px;height:auto;margin-right:auto}
+nav a{font-weight:500;text-decoration:none;min-height:44px;display:flex;align-items:center}nav a:hover{text-decoration:underline}
+.hg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(min-width:821px){.hg>div:first-child{padding-top:clamp(24px,6vw,84px)}}
+.hg h1+p{font-size:19px;margin:18px 0 26px}
+.micro{font-size:15px;margin-top:12px}
+#scene{display:block;width:100%;height:auto}
+.ctl{background:var(--bg);border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px 20px;margin-top:-14px;position:relative}
+.ctl label,.ctl legend{font-size:15px;font-weight:500;display:block;padding:0}
+.ctl input[type=text],#data{width:100%;min-height:46px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);font:500 17px Rubik,sans-serif;padding:0 12px;margin-top:4px}
+#alt{width:100%;height:46px;accent-color:var(--acc);margin:4px 0 0}
+fieldset{border:0;margin:0;padding:0;grid-column:1/-1}
+.sw{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.sw label{position:relative;width:44px;height:44px}
+.sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.sw i{display:block;width:100%;height:100%;border-radius:50%;border:5px solid var(--bg);box-shadow:0 0 0 1px var(--line)}
+.sw input:checked+i{box-shadow:0 0 0 3px var(--ink)}.sw input:focus-visible+i{outline:3px solid var(--acc);outline-offset:4px}
+.full{grid-column:1/-1}.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sug button{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:none;color:var(--ink);font:500 15px Rubik,sans-serif;cursor:pointer}.sug button:hover{border-color:var(--ink)}
+:is(#piece,.art) .c{fill:var(--c)}:is(#piece,.art) .d{fill:var(--d)}:is(#piece,.art) .l{fill:var(--l)}:is(#piece,.art) .w{fill:#fff}:is(#piece,.art) .k{fill:#141414}:is(#piece,.art) .y{fill:#ffd84a}:is(#piece,.art) .r{fill:#e02b2b}:is(#piece,.art) .b{fill:#8a4a26}:is(#piece,.art) .g{fill:#2c9a62}:is(#piece,.art) .p{fill:#ff9dbb}:is(#piece,.art) .s{fill:#bfe6f5}:is(#piece,.art) .f{fill:#f2c6a0}
+:is(#piece,.art) .sd,:is(#piece,.art) .sk,:is(#piece,.art) .sc,:is(#piece,.art) .sg{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:12}:is(#piece,.art) .sd{stroke:var(--d)}:is(#piece,.art) .sc{stroke:var(--c)}:is(#piece,.art) .sg{stroke:#1f7a4d;stroke-width:6}:is(#piece,.art) .sk{stroke:#141414;stroke-width:3}
+.ctl small{grid-column:1/-1;font-size:14px;line-height:1.4}
+@media(max-width:820px){.hg{grid-template-columns:minmax(0,1fr)}nav a{display:none}}
+@media(max-width:460px){.ctl{grid-template-columns:minmax(0,1fr)}.hero .btn{width:100%}}
+</style>
+<header class="band wall hero">
+  <nav aria-label="Principal"><img src="logo.webp" width="480" height="292" alt="LuRo3D"><a href="#como">Como funciona</a><a href="#fazemos">O que fazemos</a><a href="#oferta">O que inclui</a><a href="#duvidas">Dúvidas</a></nav>
+  <div class="hg">
+    <div>
+      <h1 id="h1">Procurou?<br>Não encontrou?<br>Crie do jeito que você quiser.</h1>
+      <p>Você conta a ideia pelo WhatsApp. A LuRo3D imprime em 3D, embala e entrega <span data-k="cidade" data-q="sua cidade" data-pre="em " data-f="na sua cidade"></span>.</p>
+      <a class="btn" data-wa="peca">Quero criar minha peça</a>
+      <p class="micro">Orçamento pelo WhatsApp • Embalagem inclusa • Entrega sem taxa em Lages</p>
+    </div>
+    <div>
+      <svg id="scene" viewBox="0 -28 640 528" role="img" aria-label="Ilustração de uma prateleira com vasos, uma lua e a peça que você descreveu">
+        <defs>
+          <pattern id="lay" width="8" height="6" patternUnits="userSpaceOnUse"><path d="M0 5h8" stroke="#141414" stroke-opacity=".17" stroke-width="1.6"/></pattern>
+          <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#141414" stop-opacity=".32"/></linearGradient>
+          <clipPath id="up"><rect id="clip" x="0" y="0" width="640" height="500"/></clipPath>
+          <path id="vase" d="M92 82h56c-4 22 24 34 24 66 0 26-14 42-22 48H90c-8-6-22-22-22-48 0-32 28-44 24-66Z"/>
+          <path id="pot" d="M268 134h100l-14 62h-72Z"/>
+          <path id="moon" d="M520 62a69 69 0 1 0 47 91 56 56 0 0 1-47-91Z"/>
+        </defs>
+        <path d="M30 500V230a290 220 0 0 1 580 0v270Z" fill="var(--wall2)"/>
+        <g fill="none" stroke="#1f7a4d" stroke-width="6" stroke-linecap="round"><path d="M120 86C118 50 100 34 78 22M121 86c2-34 14-52 38-62M120 86V12"/></g>
+        <g fill="#2c9a62"><path d="M78 22c-22-6-34 2-42 14 18 8 32 4 42-14ZM159 24c6-20 22-24 38-20-4 18-18 26-38 20ZM120 14c-14-10-14-24-6-34 14 8 18 22 6 34ZM98 48c-18 0-28 10-30 24 16 0 28-8 30-24ZM140 46c4 16 16 22 32 18-2-14-14-22-32-18Z"/></g>
+        <path d="M40 210h264l14 14H60Z" fill="#141414" opacity=".22"/>
+        <g><use href="#vase" fill="#ff7a00"/><use href="#vase" fill="url(#lay)"/><use href="#vase" fill="url(#sh)"/></g>
+        <g transform="translate(-76 0)"><path d="M318 136c-34 0-36-30-34-62 2-26 66-26 68 0 2 32 0 62-34 62Z" fill="#2c9a62"/><path d="M301 60v70M318 54v78M335 60v70" stroke="#1f7a4d" stroke-width="4" stroke-linecap="round"/><circle cx="318" cy="50" r="11" fill="#ff7fa6"/><circle cx="318" cy="50" r="4" fill="#fff"/></g>
+        <g transform="translate(-76 0)"><use href="#pot" fill="#fff"/><use href="#pot" fill="url(#lay)"/><use href="#pot" fill="url(#sh)"/></g>
+        <g transform="translate(-370 233)"><use href="#moon" fill="#c9cacf"/><use href="#moon" fill="url(#lay)"/><use href="#moon" fill="url(#sh)"/><rect x="474" y="186" width="66" height="11" rx="4" fill="#8a8c92"/></g>
+        <rect x="40" y="196" width="264" height="15" rx="3" fill="#6b6d73"/><rect x="40" y="196" width="264" height="4" rx="2" fill="#a3a5ab"/>
+        <path d="M20 446h600l10 16H44Z" fill="#141414" opacity=".22"/>
+        <rect x="14" y="430" width="612" height="17" rx="3" fill="#6b6d73"/><rect x="14" y="430" width="612" height="4" rx="2" fill="#a3a5ab"/>
+        <g id="piece" clip-path="url(#up)"></g>
+        <g id="nozzle" opacity="0"><path d="M-24-62h48l-6 40h-36Z" fill="#77797f"/><path d="M-12-54h24M-12-46h24M-12-38h24" stroke="#141414" stroke-width="4" stroke-linecap="round"/><path d="M-34-54h9l5 24-14-7ZM34-54h-9l-5 24 14-7ZM-11-20h22L4-4h-8Z" fill="#ff7a00"/></g>
+        <g id="ruler" stroke="var(--ink)" fill="var(--ink)" stroke-width="2"></g>
+      </svg>
+      <div class="ctl">
+        <div class="full"><label for="item">O que você quer criar?</label><input type="text" id="item" maxlength="40" value="Árvore de Natal" autocomplete="off" enterkeyhint="done"><div class="sug" id="sug"></div></div>
+        <div><label for="nome">Nome na peça (opcional)</label><input type="text" id="nome" maxlength="14" autocomplete="off"></div>
+        <div><label for="alt">Altura: <output id="lo">30 cm</output></label><input type="range" id="alt" min="10" max="60" step="5" value="30"></div>
+        <fieldset><legend>Cor principal: <span id="cn">laranja</span></legend><div class="sw" id="sw"></div></fieldset>
+        <small id="note" role="status"></small>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,5vw,72px)}
+.two p+p,.two h2+p{margin-top:16px}
+#dor h2{margin-top:clamp(48px,6vw,80px)}
+#dor h2+p{margin:14px 0 22px}
+.pain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,5vw,72px)}
+.pain li{border-top:2px solid var(--ink);padding:16px 0 22px;font-size:19px;line-height:1.4}
+@media(max-width:700px){.two,.pain{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="dor">
+  <div class="two">
+    <h2 style="margin:0">Você já sabe como quer que o ambiente fique. O difícil é encontrar a peça certa.</h2>
+    <div><p>Nas lojas, ou a cor não combina, ou o tamanho não serve, ou o tema não é bem aquele. E quase nunca dá para colocar um nome.</p>
+    <p>A LuRo3D começa pelo outro lado: pela sua ideia. Tema, nome, tamanho e cores são definidos com você, e a peça é produzida a partir disso.</p></div>
+  </div>
+  <h2>Encontrar algo bonito é fácil. Encontrar algo que seja seu, nem tanto.</h2>
+  <p>Talvez você já tenha passado por isto:</p>
+  <ul class="pain">
+    <li>Salvou dezenas de referências e não achou nenhuma à venda.</li>
+    <li>Encontrou a peça ideal, mas na cor ou no tamanho errado.</li>
+    <li>Precisou visitar várias lojas para montar um único tema.</li>
+    <li>Queria incluir um nome e ouviu que não era possível.</li>
+    <li>Precisava de poucas unidades, e o fornecedor só atendia grandes quantidades.</li>
+    <li>Acabou levando “o que tinha”, e sente isso toda vez que olha.</li>
+  </ul>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin:36px 0}
+.steps svg{width:100%;max-width:240px;display:block;margin-bottom:14px}
+.steps p{margin-top:6px;font-size:16px}
+#como h2+p{margin-top:16px}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.steps{grid-template-columns:minmax(0,1fr)}.steps li{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:16px;align-items:center}.steps svg{grid-row:span 2;margin:0}.steps h3{align-self:end}.steps p{align-self:start}}
+</style>
+<section class="band org" id="como">
+  <h2>Se você consegue descrever, podemos começar a criar.</h2>
+  <p>A impressão 3D constrói a peça camada por camada, sem depender de molde ou estoque. Por isso é possível fazer uma única unidade, com o seu nome e no tamanho do seu espaço.</p>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="mn" d="M108 38a42 42 0 1 0 29 56 34 34 0 0 1-29-56Z"/><clipPath id="half"><path d="M0 82h200v80H0z"/></clipPath></defs></svg>
+  <ol class="steps">
+    <li><svg viewBox="0 0 200 160" aria-hidden="true"><rect x="52" y="6" width="96" height="150" rx="14" fill="#141414"/><rect x="59" y="16" width="82" height="128" rx="6" fill="#fff"/><path d="M59 22a6 6 0 0 1 6-6h70a6 6 0 0 1 6 6v68H59Z" fill="#ff8a00"/><use href="#mn" transform="translate(41 10) scale(.6)" fill="#55575c"/><rect x="67" y="100" width="54" height="10" rx="5" fill="#d5d6d9"/><rect x="85" y="118" width="48" height="16" rx="8" fill="#ff7a00"/></svg>
+      <h3>Conte sua ideia</h3><p>Envie uma foto, uma referência ou uma descrição pelo WhatsApp.</p></li>
+    <li><svg viewBox="0 0 200 160" aria-hidden="true"><use href="#mn" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="6 5"/><path d="M48 142h96M48 135v14M144 135v14M164 30v90M157 30h14M157 120h14" stroke="var(--acc)" stroke-width="4" stroke-linecap="round"/></svg>
+      <h3>Receba o orçamento</h3><p>O valor é calculado conforme o tamanho e o peso da peça.</p></li>
+    <li><svg viewBox="0 0 200 160" aria-hidden="true"><path d="M22 150V10h156v140" fill="none" stroke="var(--ink)" stroke-width="8"/><path d="M14 146h172" stroke="var(--ink)" stroke-width="12" stroke-linecap="round"/><g clip-path="url(#half)" ><g transform="translate(0 15)"><use href="#mn" fill="#55575c"/><use href="#mn" fill="url(#lay)"/></g></g><path d="M22 44h156" stroke="var(--ink)" stroke-width="6"/><path d="M60 34h32v26L80 78h-8L60 60Z" fill="#fff"/></svg>
+      <h3>Nós produzimos</h3><p>Sua peça é impressa e embalada.</p></li>
+    <li><svg viewBox="0 0 200 160" aria-hidden="true"><use href="#mn" transform="translate(12 -14) scale(.95)" fill="#55575c"/><use href="#mn" transform="translate(12 -14) scale(.95)" fill="url(#lay)"/><path d="M34 84h132v68H34z" fill="#fff"/><path d="M34 84h132l20-20h-40M34 84 14 64h34" fill="#cfd0d4"/><path d="M34 84h132v10H34z" fill="#141414" opacity=".18"/><path d="M88 84h24v68H88z" fill="#ff7a00"/></svg>
+      <h3>Você recebe</h3><p>Entregamos em toda a cidade<span data-k="cidade" data-q="sua cidade" data-pre=" de " data-f=""></span>.</p></li>
+  </ol>
+  <a class="btn" data-wa="ideia">Enviar minha ideia</a>
+</section>
+
+<style>
+.ben{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 32px;margin-top:36px}
+.ben li:first-child{grid-column:span 2}.ben li:first-child h3{font-size:clamp(26px,3vw,34px);line-height:1.12}.ben li:first-child p{font-size:19px}
+.ben p{margin-top:6px}
+@media(max-width:900px){.ben{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.ben{grid-template-columns:minmax(0,1fr);gap:24px}.ben li:first-child{grid-column:auto}}
+</style>
+<section class="band">
+  <h2>O que muda quando a peça é feita para você</h2>
+  <ul class="ben">
+    <li><h3>Um ambiente com a sua identidade</h3><p>Nome, tema e cores escolhidos por você.</p></li>
+    <li><h3>A medida certa para o seu espaço</h3><p>O tamanho é definido antes da produção.</p></li>
+    <li><h3>Tudo em um só lugar</h3><p>Da ideia à entrega, você fala com uma única empresa.</p></li>
+    <li><h3>Pronta para decorar</h3><p>A peça chega impressa e embalada, na cor combinada.</p></li>
+    <li><h3>Só a quantidade necessária</h3><p>Peça uma unidade ou um conjunto.</p></li>
+    <li><h3>Um presente difícil de repetir</h3><p>Um nome transforma o objeto em lembrança.</p></li>
+    <li><h3>Mais peças, melhor condição</h3><p>O desconto pode variar conforme a quantidade.</p></li>
+  </ul>
+</section>
+
+<style>
+.faz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 24px;margin-top:32px}
+.faz svg,.faz img{display:block;width:100%;aspect-ratio:30/19;object-fit:cover;border-radius:12px;background:#3f4146;margin-bottom:14px}
+.faz li>p{margin:4px 0 10px;font-size:16px}
+.faz .ex{display:flex;flex-wrap:wrap;gap:6px}
+.faz button{min-height:44px;padding:0 14px;border:1.5px solid var(--ink);border-radius:10px;background:none;color:var(--ink);font:500 15px Rubik,sans-serif;cursor:pointer}
+.faz button:hover{background:var(--acc);border-color:var(--acc);color:var(--on)}
+#fazemos h2+p{margin-top:14px}
+.outro{margin-top:40px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}.outro p{font-size:19px;flex:1 1 300px}
+@media(max-width:900px){.faz{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.faz{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band soft" id="fazemos">
+  <h2>O que fazemos</h2>
+  <p>Decoração é nossa especialidade, mas também criamos itens úteis para o dia a dia. Toque em um exemplo para ver a peça ser montada.</p>
+  <ul class="faz" id="faz"></ul>
+  <div class="outro"><p>Não viu o que procura? Se você tem uma foto ou consegue descrever, conte para nós.</p><a class="btn" data-wa="ideia">Enviar minha ideia</a></div>
+</section>
+
+<style>
+.offer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,5vw,72px);margin-top:32px}
+.inc li{display:flex;gap:12px;padding:12px 0;font-size:19px;line-height:1.35;border-bottom:1px solid var(--line)}
+.inc svg{flex:none;width:24px;height:24px;color:var(--acc)}
+.from{font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.2}
+.vars{display:grid;gap:18px;margin-top:24px}.vars li{display:flex;gap:20px;align-items:center}.vars svg{flex:none;width:84px;height:auto}.vars p{font-size:16px;margin-top:2px}
+#oferta .btn{margin-top:24px}
+@media(max-width:700px){.offer{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="oferta">
+  <h2>Sua peça personalizada inclui</h2>
+  <div class="offer">
+    <ul class="inc" id="inc"></ul>
+    <div>
+      <p class="from">Cada peça tem o seu orçamento</p>
+      <p style="margin-top:8px">Não trabalhamos com tabela fixa. O valor depende do que você pedir, e você sabe quanto custa antes da produção.</p>
+      <ul class="vars">
+        <li><svg viewBox="0 0 100 80" aria-hidden="true"><use href="#mn" transform="translate(-22 22) scale(.42)" fill="#ff7a00"/><use href="#mn" transform="translate(-22 22) scale(.42)" fill="url(#lay)"/><use href="#mn" transform="translate(-12 -20) scale(.75)" fill="#ff7a00"/><use href="#mn" transform="translate(-12 -20) scale(.75)" fill="url(#lay)"/></svg><div><h3>Tamanho</h3><p>Peças maiores levam mais tempo e material.</p></div></li>
+        <li><svg viewBox="0 0 100 80" aria-hidden="true"><path d="M14 70h72M50 70V52" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M22 46h56l-6 10H28Z" fill="currentColor"/><use href="#mn" transform="translate(4 -13) scale(.46)" fill="#ff7a00"/><use href="#mn" transform="translate(4 -13) scale(.46)" fill="url(#lay)"/></svg><div><h3>Peso</h3><p>É a quantidade de material usada na sua peça.</p></div></li>
+        <li><svg viewBox="0 0 100 80" aria-hidden="true"><path d="M82 8 46 44" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M50 36c10 6 10 12 8 16-8 14-26 20-44 16 12-6 8-16 16-26 6-8 14-8 20-6Z" fill="#ff7a00"/></svg><div><h3>Pintura</h3><p>Só se você pedir, com custo adicional conforme a peça.</p></div></li>
+      </ul>
+      <a class="btn" data-wa="orc">Pedir meu orçamento</a>
+    </div>
+  </div>
+</section>
+
+<style>
+.obj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(24px,5vw,72px);margin-top:32px}
+.obj h3{font-size:24px;margin-bottom:8px}
+@media(max-width:700px){.obj{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band soft">
+  <h2>O que costuma gerar dúvida antes de pedir</h2>
+  <div class="obj">
+    <div><h3>“Mas vai demorar?”</h3><p>Uma peça sob medida leva mais tempo que uma de prateleira, porque é feita para você. O prazo depende do tamanho e da quantidade, e é informado no orçamento. <span data-need="prazo">Como referência, peças pequenas levam cerca de <span data-k="prazo" data-q="X dias"></span>.</span> Tem data marcada? Avise na primeira mensagem.</p></div>
+    <div><h3>“Mas não é frágil?”</h3><p>É uma dúvida justa. <span data-need="material uso">Nossas peças são feitas em <span data-k="material" data-q="material"></span> e pensadas para <span data-k="uso" data-q="uso decorativo interno"></span>.</span> Como qualquer item de decoração, pedem cuidado com quedas<span data-k="cuidado" data-q="calor intenso, sol direto" data-pre=", " data-f=""></span>. Se a sua peça for muito manuseada, conte para nós antes da produção.</p></div>
+    <div><h3>“E se não ficar como imaginei?”</h3><p>Alinhamos tema, cores e tamanho antes de imprimir. <span data-k="previa" data-q="confirmar: você aprova uma prévia antes da produção" data-f=""></span></p></div>
+    <div><h3>“Não sei explicar bem o que quero.”</h3><p>Uma foto ou um print já basta para começar a conversa.</p></div>
+  </div>
+</section>
+
+<style>
+.date{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
+.date p{margin-top:16px}.date label{font-weight:500}.date .btn{width:100%;margin-top:12px}
+@media(max-width:700px){.date{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band soft"><div class="date">
+  <div><h2>Tem uma data especial chegando?</h2><p>Cada peça ocupa tempo de impressão, e os pedidos seguem a ordem de confirmação. Quanto antes você enviar a ideia, maior a chance de receber a tempo.</p></div>
+  <div><label for="data">Para quando você precisa?</label><input type="date" id="data"><a class="btn" data-wa="data">Consultar minha data</a></div>
+</div></section>
+
+<style>
+#duvidas details{border-bottom:1px solid var(--line)}
+#duvidas summary{cursor:pointer;font-weight:700;font-size:19px;padding:16px 40px 16px 0;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:6px;top:10px;font-size:28px;font-weight:500;line-height:1.3;color:var(--acc)}
+[open]>summary::after{content:"–"}
+#duvidas details p{padding-bottom:18px}
+</style>
+<section class="band" id="duvidas"><div class="two">
+  <h2>Perguntas frequentes</h2>
+  <div>
+    <details open><summary>Como faço o pedido?</summary><p>Clique no botão, envie sua ideia pelo WhatsApp e receba o orçamento por lá.</p></details>
+    <details><summary>Preciso ter um desenho ou arquivo pronto?</summary><p>Não. Uma foto, uma referência ou uma descrição já ajuda.</p></details>
+    <details><summary>Posso pedir uma única peça?</summary><p>Sim. Atendemos pedidos em pequena escala.</p></details>
+    <details><summary>Vocês fazem apenas decoração?</summary><p>Decoração é nossa especialidade, mas também criamos itens utilitários. Conte o que precisa.</p></details>
+    <details><summary>Quanto custa?</summary><p>Não há valor fixo. Depende do tamanho, do peso, da quantidade e da pintura, se você quiser. Para agilizar, informe a medida aproximada.</p></details>
+    <details><summary>Vocês fazem pintura?</summary><p>Só quando você pede. A pintura não está inclusa no valor da peça e pode ter custo adicional, informado no orçamento.</p></details>
+    <details><summary>Onde vocês entregam?</summary><p>Em toda a cidade<span data-k="cidade" data-q="sua cidade" data-pre=" de " data-f=""></span>. <span data-k="taxa" data-q="taxa de entrega" data-f=""></span></p></details>
+    <details data-need="pagamento"><summary>Quais são as formas de pagamento?</summary><p><span data-k="pagamento" data-q="Pix, cartão, parcelamento, sinal"></span></p></details>
+  </div>
+</div></section>
+</main>
+
+<style>
+.end p{font-size:19px;margin-top:18px}.end .btn{margin-top:26px}
+.end .talk{font-size:clamp(26px,4vw,44px);font-weight:800;line-height:1.12;letter-spacing:-.02em;max-width:22em;margin:0}
+.talk+.talk{margin-top:14px!important;margin-left:clamp(16px,8vw,120px)!important}
+footer.band{padding-block:40px}footer img{display:block;width:min(100%,380px);height:auto;margin-bottom:28px}
+</style>
+<section class="band org end">
+  <h2 class="talk">Imagine alguém entrando no ambiente e perguntando: “Onde você encontrou isso?”</h2>
+  <p class="talk">E você respondendo: “Não encontrei. Mandei fazer.”</p>
+  <p>A ideia você já tem. Falta só contar para nós.</p>
+  <a class="btn" data-wa="ideia">Transformar minha ideia em realidade</a>
+  <p class="micro" style="font-size:15px;margin-top:12px">Atendimento pelo WhatsApp • Entrega em toda <span data-k="cidade" data-q="sua cidade" data-f="a cidade"></span></p>
+</section>
+<footer class="band">
+  <img src="logo-completa.webp" width="900" height="611" alt="LuRo3D. Transformando ideias em realidade.">
+  <p>PS: Você não precisa chegar com tudo decidido. Mande aquela foto salva no celular e o tamanho aproximado, e receba o orçamento da sua peça. Se for para uma data especial, escreva hoje: ela precisa de tempo para ser bem-feita.</p>
+  <p style="margin-top:20px;font-weight:700;font-size:19px"><a data-wa="ideia">WhatsApp (49) 99808-3679</a></p>
+</footer>
+
+<script>
+{
+/* DADOS DA LURO3D: preencha entre as aspas. O que ficar vazio aparece tracejado no rascunho e some na versão do cliente. */
+const DADOS={
+  whatsapp:'5549998083679',       // só números, com 55 e DDD: '5511999999999'
+  cidade:'Lages',
+  prazo:'dois dias',          // '5 dias'
+  material:'filamento de qualidade', uso:'uso geral, dependendo da peça',
+  cuidado:'calor intenso e sol direto',        // 'calor intenso'
+  previa:'Você aprova uma prévia antes da produção.',         // 'Você aprova uma prévia antes da produção.'
+  taxa:'Sem taxa de entrega.', pagamento:'Pix e dinheiro.'
+};
+/* O que fazemos: título, texto, desenhos [item, posição, altura, cor], exemplos clicáveis e foto.
+   Quando houver foto real, coloque o nome do arquivo no último campo e ela substitui o desenho. */
+const FAZEMOS=[
+ ['Canecas personalizadas','Com a sua foto, um nome ou o tema que você quiser.',[],['Caneca com foto','Caneca de Natal'],'caneca.webp'],
+ ['Decoração temática','O tema do quarto ou da festa em peças que combinam entre si.',[],['Borboleta','Castelo'],'borboleta.webp'],
+ ['Datas especiais','Natal, Páscoa, aniversário e outras comemorações.',[],['Farol de Natal','Árvore de Natal'],'farol.webp'],
+ ['Presentes e lembranças','Uma peça única ou um conjunto para os convidados.',[],['Enfeite com nome','Placa com nome'],'enfeite.webp'],
+ ['Para a casa','Organizadores, vasos e enfeites na cor do seu ambiente.',[],['Porta-talheres','Vaso'],'talheres.webp'],
+ ['Itens úteis','Suportes e organizadores no tamanho que você precisa.',[],['Porta-canetas mecânico','Suporte de celular','Porta-retrato'],'porta-canetas.webp']
+];
+const TITULO='D';      // A, B, C ou D
+const RASCUNHO=false;   // false tira a barra e os campos tracejados
+
+const TIT={A:'A decoração que você imaginou, com o seu nome e do seu jeito.',D:'Procurou?\nNão encontrou?\nCrie do jeito que você quiser.',B:'Pare de procurar a decoração perfeita. Mande fazer a sua.',C:'Uma decoração feita a partir da sua ideia, não de um catálogo.'};
+const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let draft=RASCUNHO,pronto=false;
+
+/* Animação dos textos: títulos impressos palavra por palavra, de baixo para cima, saindo laranja e "esfriando" até a cor final.
+   Nada fica escondido à espera: sem movimento ou sem suporte, o texto simplesmente aparece. */
+const mexe=()=>!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CURVA='cubic-bezier(.2,.7,.2,1)',CHEIO='inset(-15% -5% -25% -5%)';
+const sobe=(e,delay,duration)=>e.animate([{clipPath:'inset(100% -5% -25% -5%)',transform:'translateY(14px)'},{clipPath:CHEIO,transform:'none'}],{duration,delay,easing:CURVA,fill:'backwards'});
+function imprime(h){
+  if(!mexe())return;
+  const w=h.innerHTML.replace(/<br>/g,' \n').replace(/<[^>]+>/g,'').trim().split(/ +/),q=h.closest('.org')?'#fff':'#ff7a00',passo=Math.min(75,900/w.length);
+  h.innerHTML=w.map(x=>(x[0]==='\n'?'<br>':'')+`<span class="pal">${x.trim()}</span>`).join(' ');
+  [...h.querySelectorAll('.pal')].forEach((e,i)=>{sobe(e,i*passo,620);e.animate([{color:q},{color:q,offset:.55},{}],{duration:1300,delay:i*passo,fill:'backwards'})});
+}
+function entra(e){
+  if(/^H[12]$/.test(e.tagName)||e.classList.contains('talk'))return imprime(e);
+  const i=e.parentElement.matches('ul,ol,.obj')?[...e.parentElement.children].indexOf(e):0,d=120+i%4*110;
+  e.animate([{opacity:0},{opacity:1}],{duration:500,delay:d,fill:'backwards'});sobe(e,d,700);
+  const c=e.closest('.inc')&&e.querySelector('path');
+  if(c){c.setAttribute('pathLength',1);c.style.strokeDasharray=1;c.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:450,delay:d+350,fill:'backwards'})}
+}
+function animaTextos(){
+  pronto=true;if(!mexe()||!('IntersectionObserver'in window))return;
+  const alvos=all('.hero h1,.hero h1~*,main h2,main h2~p,.two>div>p,.pain li,.steps li,.ben li,.inc li,.offer>div>p,.vars li,.obj>div,.faz li,.outro,.date>div:last-child,details,.end>*,main section>.btn');
+  const olho=new IntersectionObserver(l=>{for(const x of l)if(x.isIntersecting){olho.unobserve(x.target);entra(x.target)}});
+  alvos.forEach(e=>olho.observe(e));
+  all('details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)sobe(d.querySelector('p'),0,420)}));
+}
+
+$('inc').innerHTML=['Produção em impressão 3D a partir da sua ideia','Personalização de nome, tema, cores e tamanho','Embalagem','Entrega em Lages, sem taxa','Atendimento direto pelo WhatsApp'].map(t=>`<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 5 5L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>${t}</li>`).join('');
+
+function fill(){
+  for(const e of all('[data-k]')){
+    const v=DADOS[e.dataset.k],p=e.dataset.pre||'';
+    e.innerHTML=v?esc(p+v):draft?esc(p)+`<mark>${esc(e.dataset.q)}</mark>`:esc(e.dataset.f||'');
+  }
+  for(const e of all('[data-need]'))e.hidden=!draft&&e.dataset.need.split(' ').some(k=>!DADOS[k]);
+  $('draft').hidden=!RASCUNHO;
+  const n=Object.values(DADOS).filter(v=>!v).length;
+  $('count').textContent=n?`Rascunho: faltam ${n} informações suas`:'Rascunho completo';
+}
+$('view').onclick=()=>{draft=!draft;$('view').setAttribute('aria-pressed',!draft);fill()};
+const title=k=>{$('h1').innerHTML=esc(TIT[k]).replaceAll('\n','<br>');if(pronto)imprime($('h1'));all('[data-h]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===k))};
+all('[data-h]').forEach(b=>b.onclick=()=>title(b.dataset.h));
+
+/* Peça na prateleira */
+const CORES=[['laranja','#ff7a00'],['turquesa','#0fa3a3'],['branco','#ffffff'],['azul','#2f55d4'],['vermelho','#d92b2b'],['verde','#2f8f55'],['amarelo','#f5c12e'],['bege','#cfa985'],['rosa','#eba6b3']];
+$('sw').innerHTML=CORES.map(([n,c],i)=>`<label><input type="radio" name="cor" id="cor${i}" value="${n}" aria-label="${n}" ${i?'':'checked'}><i style="background:${c}"></i></label>`).join('');
+const cor=()=>CORES[all('[name=cor]').findIndex(r=>r.checked)]||CORES[0];
+const nome=()=>$('nome').value.trim(),item=()=>$('item').value.trim();
+
+/* Desenhos: cada um usa uma caixa de 200x200 com a base em y=200.
+   c cor principal, d escura, l clara; as outras letras são cores fixas do CSS. */
+const P=(k,d)=>`<path class="${k}" d="${d}"/>`,O=(k,x,y,a,b=a)=>`<ellipse class="${k}" cx="${x}" cy="${y}" rx="${a}" ry="${b}"/>`;
+const star=(k,x,y,R,q=R*.45)=>P(k,'M'+[...Array(10)].map((_,i)=>{const z=i%2?q:R,a=Math.PI*(i/5-.5);return (x+z*Math.cos(a)).toFixed(1)+' '+(y+z*Math.sin(a)).toFixed(1)}).join('L')+'Z');
+const base=P('d','M56 184h88l8 16H48Z');
+const olhos=(y=74)=>O('k',84,y,5,6)+O('k',116,y,5,6)+O('w',86,y-2,1.8)+O('w',118,y-2,1.8);
+const bicho=(orelhas,rosto,rabo='')=>rabo+P('c','M56 200c-8-52 12-88 44-88s52 36 44 88Z')+O('l',100,168,24,30)+O('d',74,194,18,8)+O('d',126,194,18,8)+orelhas+O('c',100,78,46,40)+rosto+olhos();
+const vaso=P('c','M68 84h64c-6 22 28 34 28 66 0 26-14 42-26 50H66c-12-8-26-24-26-50 0-32 34-44 28-66Z')+O('d',100,84,32,6);
+/* Enfeite redondo com flocos de neve e nome, como a peça real da LuRo3D */
+const regua=document.createElement('canvas').getContext('2d');
+function floco(x,y,q,giro,k){
+  let d='';for(let i=0;i<6;i++){const a=(giro+i*60)*Math.PI/180,p=(l,b=0)=>`${(x+l*Math.cos(a)-b*Math.sin(a)).toFixed(1)} ${(y+l*Math.sin(a)+b*Math.cos(a)).toFixed(1)}`;
+    d+=`M${x} ${y}L${p(q)}`;for(const [l,b] of[[.36,.16],[.56,.3],[.8,.16]])d+=`M${p(q*(l+b*.6),q*b)}L${p(q*l)}L${p(q*(l+b*.6),-q*b)}`}
+  return `<path class="s${k}" d="${d}" style="stroke-width:3.4"/>`+O(k,x,y,q*.17);
+}
+function enfeite(n){
+  regua.font='100px Pacifico,cursive';const m=regua.measureText(n),z=Math.min(58,15600/(m.width||1));
+  const corpo=k=>P(k,'M91 0h18q3 0 3 3v20H88V3q0-3 3-3ZM100 6a4 4 0 1 0 .1 0Z').replace('<path','<path fill-rule="evenodd"')
+    +`<circle class="s${k}" cx="100" cy="110" r="88" style="stroke-width:9"/>`+floco(58,69,27,0,k)+floco(141,67,27,45,k)+floco(76,163,26,20,k)+floco(139,158,22,50,k)
+    +P(k,'M14 126h172v7H14z')+`<text class="${k}" x="100" y="129" text-anchor="middle" font-family="Pacifico,cursive" font-size="${z}" style="stroke:var(--${k});stroke-width:1.2">${esc(n)}</text>`;
+  return `<g transform="translate(2.5 2.5)">${corpo('d')}</g>${corpo('c')}`;
+}
+/* Placa trabalhada: moldura rendada, aro de contas, flores, arabescos e nome em relevo */
+function placaNome(n){
+  regua.font='100px Pacifico,cursive';const z=Math.min(66,18600/(regua.measureText(n).width||1)),y=96+z*.3;
+  const anel=(q,a,b,r,k)=>[...Array(q)].map((_,i)=>O(k,+(150+a*Math.cos(i*2*Math.PI/q)).toFixed(1),+(92+b*Math.sin(i*2*Math.PI/q)).toFixed(1),r)).join('');
+  const flor=(x,y,r,k)=>[0,1,2,3,4].map(i=>O(k,+(x+r*Math.cos(i*1.257-1.57)).toFixed(1),+(y+r*Math.sin(i*1.257-1.57)).toFixed(1),r*.72)).join('')+O('y',x,y,r*.5);
+  const folha=(x,y,a,q)=>`<path class="g" d="M0 0C6-12 22-14 34-4 24 8 8 8 0 0Z" transform="translate(${x} ${y}) rotate(${a}) scale(${q})"/>`;
+  const ramo=folha(0,0,-62,.9)+folha(2,2,-20,1.1)+folha(0,4,28,.9)+folha(-6,0,-120,.8)+folha(-4,6,75,.8);
+  const letra=(k,dx,dy,e='')=>`<text class="${k}" x="${150+dx}" y="${y+dy}" text-anchor="middle" font-family="Pacifico,cursive" font-size="${z}" ${e}>${esc(n)}</text>`;
+  const arab='M70 0C50 14 30 10 26 0c-3-8 8-12 11-5M70 0c-14-10-30-10-36-4';
+  return P('d','M92 176h116l14 20H78Z')+P('c','M104 160h92l8 18H96Z')
+    +anel(34,137,79,11,'d')+O('d',150,94,138,80)+anel(34,135,76,9,'c')+O('c',150,92,134,76)
+    +O('d',150,92,121,64)+O('l',151,94,119,62)+anel(44,112,55,2.3,'c')
+    +[1,-1].map(m=>`<path class="sc" d="${arab}" transform="translate(${150-m*72} 137) scale(${m} 1)" style="stroke-width:3.2"/>`).join('')
+    +P('c','M150 146c-14-9-15-18-9-21 4-2 8 0 9 4 1-4 5-6 9-4 6 3 5 12-9 21Z')
+    +[4,3,2,1].map(i=>letra('d',i*.9,i*.9)).join('')+letra('c',0,0,'style="stroke:var(--d);stroke-width:.8"')
+    +`<g transform="translate(46 44)">${ramo}</g>`+flor(46,42,11,'w')+flor(74,27,8,'p')+flor(26,66,7,'p')
+    +`<g transform="translate(256 142) rotate(180)">${ramo}</g>`+flor(256,144,11,'w')+flor(230,160,8,'p')+flor(276,120,7,'p');
+}
+const DES=[
+ [/caneca|xicara/,2,t=>`<path class="sc" d="M150 60h14c40 0 40 84 0 84h-14" style="stroke-width:16"/>`+P('c','M20 14h136v170q0 16-16 16H36q-16 0-16-16Z')+O('d',88,14,68,8)+(nome()?`<text x="88" y="122" text-anchor="middle" font-family="Pacifico,cursive" font-size="${Math.min(40,190/nome().length)}" fill="${/branco|laranja|amarelo|bege|rosa/.test(cor()[0])?'#141414':'#fff'}">${esc(nome())}</text>`:/natal/.test(t)?P('g','M88 56l34 88H54Z')+star('y',88,56,14)+O('r',80,120,6)+O('r',98,132,6)+O('y',90,96,5):P('w','M46 60h84v84H46z')+P('s','M52 66h72v72H52z')+O('y',106,84,8)+P('g','M52 138v-18l24-28 20 24 12-12 16 18v16Z'))],
+ [/placa|letreiro|\bnomes?\b/,0,()=>placaNome(nome()||'Seu nome')],
+ [/(enfeite|bola|guirlanda|floco).*nome/,2,()=>enfeite(nome()||'Seu nome')],
+ [/bola de natal|bolinha de natal|enfeite/,4,()=>P('d','M88 22h24v20H88z')+P('sk','M100 22c-14-8-10-20 0-20s14 12 0 20')+O('c',100,120,80)+P('l','M22 104c40 22 116 22 156 0l2 24c-46 24-114 24-160 0Z')+star('y',100,122,20)],
+ [/arvore.*natal|natalin|pinheir|^natal/,5,()=>P('b','M87 172h26v28H87z')+P('c','M100 84 172 172q-72 24-144 0Z')+P('d','M65 127q35 22 70 0l10 12q-45 20-90 0Z')+P('c','M100 48 154 126q-54 20-108 0Z')+P('d','M72 88q28 16 56 0l9 12q-37 16-74 0Z')+P('c','M100 18 136 86q-36 16-72 0Z')+star('y',100,18,19)+[[84,74,'r'],[112,62,'y'],[68,116,'y'],[104,112,'r'],[134,118,'w'],[52,164,'r'],[88,158,'w'],[122,162,'y'],[148,166,'r']].map(a=>O(a[2],a[0],a[1],6)).join('')],
+ [/boneco de neve/,3,()=>O('w',100,156,48,46)+O('w',100,92,36,34)+O('w',100,46,27)+P('k','M72 28h56v7H72zM82 0h36v28H82z')+P('c','M74 64q26 14 52 0l2 13q-28 12-56 0ZM114 72l18 40-15 3-13-38Z')+O('k',91,42,3)+O('k',109,42,3)+P('p','M100 48l24 6-24 4Z')+O('k',100,98,4)+O('k',100,140,4)+O('k',100,162,4)],
+ [/papai noel|noel/,4,()=>P('c','M44 200c0-60 20-96 56-96s56 36 56 96Z')+P('k','M46 164h108l1 13H45z')+P('y','M88 161h24v19H88z')+O('f',100,82,36,32)+P('w','M62 82c4 54 24 62 38 62s34-8 38-62c-14 14-62 14-76 0Z')+P('c','M62 66C66 24 92 6 144 20c-14 8-12 26-6 46Z')+P('w','M56 58h88v15H56z')+O('w',146,22,11)+O('k',88,82,3.5)+O('k',112,82,3.5)+O('p',100,91,6,5)],
+ [/luminaria|abajur|lampada/,0,()=>P('d','M94 104h12v84H94z')+P('c','M54 200q0-20 46-20t46 20Z')+O('y',100,106,70,10)+P('c','M62 14h76l32 90q-70 14-140 0Z')],
+ [/porta.?retrato|quadro|moldura/,1,()=>P('d','M130 60l40 140h-18Z')+P('c','M26 20h148v180H26z')+P('w','M44 38h112v144H44z')+P('s','M52 46h96v128H52z')+O('y',122,74,14)+P('g','M52 174v-34l30-38 26 32 16-18 24 30v28Z')],
+ [/talher|faqueiro|escorredor/,7,()=>[[38,-7],[62,3]].map(([x,a])=>`<path d="M-3 110V40q-11-4-11-16V0h4v22h4V0h4v22h4V0h4v22h4V0h2v24q0 12-9 16v70Z" fill="#d5d8dd" transform="translate(${x} 10) rotate(${a})"/>`).join('')+[[92,-5],[112,3]].map(([x,a])=>`<path d="M-6 110V8q0-12 8-8 10 14 8 52l-4 6v52Z" fill="#c3c7cd" transform="translate(${x} 0) rotate(${a})"/>`).join('')+[[144,-2],[172,7]].map(([x,a])=>`<path d="M-3 110V46C-22 34-16 0 0 0s22 34 3 46v64Z" fill="#d5d8dd" transform="translate(${x} 14) rotate(${a})"/>`).join('')+P('d','M12 100h176v14H12z')+P('c','M8 106q0-6 8-6h168q8 0 8 6v78q0 12-12 12H20q-12 0-12-12Z')+[...Array(14)].map((_,i)=>P('d',`M${17+i*12.300} 114h5v70h-5z`)).join('')+P('c','M2 190h196v10H2z')],
+ [/porta.?(caneta|lapis).*(mecanic|uniforme)|mecanic/,3,()=>P('r','M76 14q0-10 14-12l8 4v70H76Z')+P('y','M92 34h13v50H92z')+P('p','M108 20q8-4 16 0v64h-16z')+P('k','M129 26q4-6 8 0v50h-8z')
+  +P('c','M70 58 58 72C36 78 28 92 26 118l-2 44q0 14 14 18l10 2v14q52 10 104 0v-14l10-2q14-4 14-18l-2-44c-2-26-10-40-32-46L130 58l-30 44Z')
+  +P('d','M46 182q54 10 108 0v5q-54 10-108 0ZM98 102h4v44h-4zM98 178h4v22h-4z')
+  +P('l','M70 56 60 86l16-7 22 25-4-16ZM130 56l10 30-16-7-22 25 4-16Z')
+  +P('d','M56 108h30v9l-15 6-15-6ZM114 108h24v9l-12 6-12-6Z')+O('l',71,116,2.4)+O('l',126,116,2.4)
+  +P('d','M26 134q12 16 30 14l56-6v34l-60 6q-26 0-28-20Z')+P('c','M26 130q12 16 30 14l54-6v32l-58 6q-26 0-28-20Z')+P('l','M108 137h13v34h-13z')
+  +P('d','M146 142l5-46c-14-8-12-28 2-32l-2 17 9 6 13-12c4 14-4 24-13 25l-5 44ZM130 160l12 4-3 22q-8 5-12-2Z')
+  +P('l','M120 138q8-14 26-12 14 0 14 12l-2 24q-4 10-18 10h-20Z')+P('d','M146 136h13v2.500h-13zM145 146h13v2.500h-13zM144 156h13v2.500h-13z')],
+ [/porta.?(caneta|lapis|treco)|organizador/,1,()=>P('y','M66 30l9-20 9 20v80H66z')+P('r','M94 14h14v90H94z')+P('g','M118 38l9-20 9 20v70h-18z')+P('c','M42 88h116v112H42z')+O('d',100,88,58,9)],
+ [/suporte|celular|headset|fone/,3,()=>P('d','M112 90l50 110h-24L98 110Z')+P('k','M64 12h70l10 156H74z')+P('s','M71 22h57l8 134H81z')+P('c','M40 200v-34h20v14h112v20Z')],
+ [/farol|farois|lampiao|poste\b/,4,()=>P('c','M66 200q2-20 14-30l10-20h20l10 20q12 10 14 30Z')+P('w','M91 84h18v68H91z')+P('c','M91 92l18-8v14l-18 14ZM91 124l18-14v18l-18 14Z')+P('y','M62 28h76L122 84H78Z')+P('c','M54 28 78 6h44l24 22v5H54ZM76 80h48v7H76zM97 30h6v52h-6zM60 30h6l16 52h-6ZM134 30h6l-16 52h-6Z')+O('c',100,4,5)+star('w',82,48,6)+star('w',118,48,6)+star('w',88,68,5)+star('w',112,68,5)],
+ [/castelo/,0,()=>P('c','M54 96h92v104H54z')+P('c','M24 70h40v130H24zM136 70h40v130h-40z')+P('d','M18 72 44 20l26 52ZM130 72l26-52 26 52Z')+P('d','M66 96V80h14v10h13V80h14v10h13V80h14v16z')+P('k','M84 200v-38a16 16 0 0 1 32 0v38z')+P('y','M38 92h12v22H38zM150 92h12v22h-12z')],
+ [/casinha|casa\b|chale/,0,()=>P('l','M36 96h128v104H36z')+P('d','M130 26h18v44h-18z')+P('c','M100 14 186 100H14Z')+P('b','M84 200v-56h32v56z')+P('s','M48 118h26v26H48zM126 118h26v26h-26z')],
+ [/foguete|nave|astronaut|espacial/,0,()=>P('y','M78 150h44l-22 50Z')+P('d','M68 96 34 148v22l36-18ZM132 96l34 52v22l-36-18Z')+P('w','M100 2c36 34 42 90 34 152H66C58 92 64 36 100 2Z')+P('c','M100 2c17 16 27 36 32 58H68C73 38 83 18 100 2ZM67 138h66l-1 16H68Z')+O('c',100,92,19)+O('s',100,92,13)],
+ [/dino|t.?rex|jurassic/,5,()=>P('d','M40 108 26 84l28 6 2-28 24 18 16-24 14 26Z')+P('c','M2 146c24 4 30-54 88-54 26 0 32-14 32-40 0-36 62-44 74-14 6 18-6 28-26 28-10 0-12 6-12 16 0 44-6 56-14 72v46h-28v-32H76v32H48v-40C26 162 10 158 2 146Z')+O('l',98,146,30,14)+O('k',160,36,5)+P('sk','M176 52q8 0 14-6')],
+ [/unicornio|cavalo|poney|ponei/,2,t=>(/unic/.test(t)?P('y','M112 46 146 0l-6 56Z'):'')+P('c','M44 200c-4-66 6-124 62-140l10-24 14 26c18 16 34 44 44 70-6 20-26 22-38 8-12-4-20-2-26 4 4 24 12 40 24 56Z')+P('d','M112 50C70 44 34 72 30 116c-2 32-2 54-12 84h36c-2-54 4-104 58-150Z')+P('p','M100 58C66 64 44 92 42 128c14-30 32-46 58-70Z')+O('k',126,90,5,7)+O('k',160,132,3)],
+ [/gat[oa]|gatinh|felin/,8,()=>{const m='M58 85L72 88M3 167L9 139M56 170L80 163M62 25L70 14M22 158L41 168M20 31L48 31M27 120L44 139M66 70L76 67M90 180L114 180M48 31L50 13M80 172L105 169M75 190L80 172M58 85L66 116M64 -8L70 14M20 31L37 46M48 31L58 51M62 25L78 22M76 44L85 52M78 22L89 -7M3 167L22 158M65 183L80 172M75 190L95 191M10 109L16 82M50 13L62 25M10 190L22 158M44 139L65 146M61 197L65 183M37 46L48 31M66 70L73 55M44 68L58 85M65 146L82 139M48 109L58 85M48 31L69 37M95 191L114 180M31 88L44 68M58 51L76 44M10 190L27 199M24 54L44 68M3 167L10 190M80 172L90 180M16 82L24 54M44 199L65 183M27 199L44 199M37 46L58 51M58 51L66 70M75 190L90 180M65 183L80 163M78 22L82 37M76 67L85 52M66 116L80 112M44 199L61 197M27 120L48 109M44 139L66 116M9 139L10 109M65 183L75 190M16 82L31 88M69 37L76 44M76 44L82 37M41 168L56 170M9 139L22 158M69 37L82 37M10 190L41 168M58 51L69 37M16 82L44 68M58 51L73 55M72 88L80 112M9 139L44 139M22 158L44 139M58 85L66 70M44 68L58 51M65 146L66 116M48 109L66 116M61 197L75 190M44 139L48 109M70 14L78 22M65 146L80 163M70 14L89 -7M10 109L27 120M29 16L50 13M20 31L24 54M50 13L64 -8M48 31L62 25M66 116L72 88M44 68L66 70M24 54L37 46M82 37L85 52M66 70L72 88M73 55L85 52M80 112L82 139M37 46L44 68M9 139L27 120M20 31L29 16M62 25L69 37M29 16L48 31M31 88L58 85M80 163L82 139M44 199L56 170M41 168L44 199M10 109L31 88M90 180L105 169M56 170L65 146M31 88L48 109M41 168L65 146M69 37L78 22M90 180L95 191M66 116L82 139M105 169L114 180M56 170L65 183M73 55L76 67M27 199L41 168M73 55L76 44M50 13L70 14M41 168L44 139M27 120L31 88';  // gato geométrico vazado, como a peça real
+  return `<path class="sd" d="${m}" transform="translate(1.800 1.800)" style="stroke-width:3.4"/><path class="sc" d="${m}" style="stroke-width:3"/>`}],
+ [/cachorr|\bcao\b|dog|\bpet\b/,1,()=>bicho('',O('l',100,94,24,17)+O('k',100,85,9,6)+P('sk','M100 91v8q-7 7-13 2M100 99q7 7 13 2')+P('d','M66 46c-34-8-42 40-28 72 18 6 28-26 30-56ZM134 46c34-8 42 40 28 72-18 6-28-26-30-56Z'),P('sc','M140 184c24 0 32-14 34-34'))],
+ [/coelh|pascoa/,2,()=>bicho(O('c',80,28,13,36)+O('p',80,30,6,25)+O('c',120,28,13,36)+O('p',120,30,6,25),P('p','M94 84h12l-6 7Z')+P('w','M94 96h12v11H94z')+P('sk','M88 95q6 3 12-4 6 7 12 4'))],
+ [/urs[oa]|ursinh|panda/,0,()=>bicho(O('c',62,46,18)+O('l',62,46,9)+O('c',138,46,18)+O('l',138,46,9),O('l',100,94,20,15)+O('k',100,87,8,5)+P('sk','M100 92v8'))],
+ [/leao/,0,()=>bicho(O('d',100,78,66,60),O('l',100,94,20,14)+O('k',100,87,8,5)+P('sk','M100 92v9'),P('sc','M140 188c34 0 40-20 36-44')+O('d',176,140,11))],
+ [/coruja|passar|\bave\b/,0,()=>P('c','M40 200c-10-60-8-130 4-186l28 22h56l28-22c12 56 14 126 4 186Z')+O('l',100,152,34,44)+O('w',74,76,27)+O('w',126,76,27)+O('k',76,78,13)+O('k',124,78,13)+O('w',80,73,4)+O('w',128,73,4)+P('y','M90 94h20l-10 20Z')+P('d','M40 110c-8 30-6 60 2 84 20-20 22-60-2-84ZM160 110c8 30 6 60-2 84-20-20-22-60 2-84Z')],
+ [/borbolet/,6,()=>P('d','M96 120h8v66h-8z')+base+P('c','M100 84C80 24 10 10 14 60c2 30 40 44 86 38ZM100 84c20-60 90-74 86-24-2 30-40 44-86 38Z')+P('d','M98 96C50 94 22 118 38 142c18 24 52 2 60-32ZM102 96c48-2 76 22 60 46-18 24-52 2-60-32Z')+O('l',48,56,13)+O('l',152,56,13)+O('k',100,98,6,36)+P('sk','M98 64q-6-24-20-28M102 64q6-24 20-28')],
+ [/peixe|tubar|golfinh|baleia/,1,()=>P('d','M96 130h8v60h-8z')+base+P('c','M10 90c30-60 104-60 136-12l42-36v98l-42-36c-32 48-106 46-136-14Z')+P('d','M66 48c10-26 34-32 52-26-8 12-10 22-8 34Z')+O('w',46,82,10)+O('k',44,82,5)+P('sk','M76 66q14 24 0 50')],
+ [/vaso|planta|suculent|cachepo/,1,()=>P('sg','M100 84V20M98 84C96 50 82 40 66 34M102 84c2-34 16-44 32-50')+P('g','M100 28c-14-12-12-24 0-30 12 6 14 18 0 30ZM68 36c-22 4-32-6-36-18 20-4 32 2 36 18ZM132 36c22 4 32-6 36-18-20-4-32 2-36 18Z')+vaso],
+ [/cacto/,5,()=>P('c','M100 150c-34 0-36-40-34-84 2-38 66-38 68 0 2 44 0 84-34 84Z')+P('sd','M46 78v22q0 12 20 12M154 62v24q0 12-20 12')+O('p',100,36,14)+O('w',100,36,5)+P('w','M46 140h108l-14 60H60Z')],
+ [/flor(es)?\b|rosa\b|girassol|tulipa|buque/,0,t=>P('sg','M100 80v90')+P('g','M100 140c-10-26-34-28-46-22 6 20 26 28 46 22ZM100 128c10-26 34-28 46-22-6 20-26 28-46 22Z')+[...Array(8)].map((_,i)=>O('c',100+32*Math.cos(i*.785),52+32*Math.sin(i*.785),18)).join('')+O(/giras/.test(t)?'b':'y',100,52,20)+P('d','M62 156h76l-10 44H72Z')],
+ [/arvore|bonsai/,5,()=>P('b','M88 110h24l8 90H80Z')+O('d',58,92,40,34)+O('d',142,92,40,34)+O('c',100,56,52,50)+O('c',72,88,36,30)+O('c',130,86,34,30)],
+ [/coracao|amor|namorad/,4,()=>base+P('c','M100 188C22 136 8 88 18 56 32 16 84 18 100 58c16-40 68-42 82-2 10 32-4 80-82 132Z')+P('l','M38 62c4-16 18-24 32-20-14 4-22 14-24 30Z')],
+ [/estrela/,1,()=>base+star('c',100,100,98,46)],
+ [/\blua\b/,3,()=>base+P('c','M112 8a92 92 0 1 0 72 126 74 74 0 0 1-72-126Z')+star('y',146,62,20)],
+ [/nuvem/,2,()=>base+P('d','M95 140h10v50H95z')+P('c','M50 150a36 36 0 0 1 0-72 52 52 0 0 1 98-10 41 41 0 0 1 6 82Z')],
+ [/\bsol\b/,0,()=>base+[...Array(12)].map((_,i)=>`<path class="y" d="M92 34h16l-8-32Z" transform="rotate(${i*30} 100 98)"/>`).join('')+O('c',100,98,56)+olhos(90)+P('sk','M82 112q18 16 36 0')],
+ [/trofeu|taca|medalha|premio/,0,()=>P('sd','M52 38H24c0 40 16 56 42 58M148 38h28c0 40-16 56-42 58')+P('d','M90 116h20v46H90z')+P('c','M48 14h104c0 70-18 102-52 110-34-8-52-40-52-110Z')+star('y',100,64,24)+P('d','M66 160h68v16H66z')+P('c','M50 176h100v24H50z')],
+ [/coroa|princes|rainha|\brei\b/,0,()=>P('c','M22 176 8 62l48 46 44-82 44 82 48-46-14 114Z')+P('d','M22 170h156v30H22z')+O('y',8,58,9)+O('y',100,24,11)+O('y',192,58,9)+O('w',60,185,7)+O('p',100,185,8)+O('w',140,185,7)],
+ [/futebol|\bbola\b/,2,()=>base+O('c',100,98,92)+P('k','M100 66l31 22-12 36H81L69 88ZM100 6l22 12-22 16-22-16ZM188 78l3 32-20 8-8-26ZM12 78l-3 32 20 8 8-26ZM138 180l-24 9 0-24 20-8ZM62 180l24 9 0-24-20-8Z')+P('sk','M100 66V34M131 88l32 4M119 124l15 33M81 124l-15 33M69 88l-32 4')],
+ [/\bcarr(o|inho)|fusca|caminh/,0,()=>P('c','M6 160v-34q0-14 18-16l22-4 22-32q6-8 18-8h42q12 0 20 10l22 30 16 4q10 4 10 16v34Z')+P('s','M64 104l14-22q4-6 10-6h12v28ZM108 76h16q8 0 14 8l14 20h-44Z')+O('k',52,162,24)+O('w',52,162,10)+O('k',150,162,24)+O('w',150,162,10)+O('y',188,130,6,8)],
+ [/aviao|aeronave/,3,()=>base+P('d','M95 130h10v60H95z')+P('d','M24 84 6 34h22l32 40Z')+P('c','M12 100c0-20 20-26 60-28h70c30 0 48 14 48 28s-20 30-60 30H70c-40 0-58-10-58-30Z')+P('d','M78 104h44l-34 52H64Z')+P('s','M146 78c16 0 26 6 32 14h-32Z')+[70,90,110,130].map(x=>O('w',x,88,5)).join('')],
+ [/bolo|aniversar/,0,()=>P('y','M96 26h8v34h-8z')+P('r','M100 6c10 12 6 20 0 20s-10-8 0-20Z')+P('c','M54 60h92v56H54z')+P('w','M54 60h92v14q-9 14-18 0-10 14-19 0-9 14-18 0-9 14-19 0-9 12-18 0z')+P('c','M26 116h148v72H26z')+P('w','M26 116h148v16q-12 16-24 0-13 16-25 0-13 16-25 0-12 16-25 0-12 16-25 0-12 14-24 0z')+P('d','M10 188h180v12H10z')],
+ [/relogio/,1,()=>base+O('c',100,96,94)+O('w',100,96,76)+[0,90,180,270].map(a=>`<path class="k" d="M97 26h6v14h-6z" transform="rotate(${a} 100 96)"/>`).join('')+P('sd','M100 96V50M100 96l30 18')+O('k',100,96,7)],
+ [/caveira|cranio|halloween/,2,()=>P('c','M100 10c-58 0-86 36-84 82 2 28 14 40 30 48v44q0 16 16 16h76q16 0 16-16v-44c16-8 28-20 30-48 2-46-26-82-84-82Z')+O('k',66,96,23,25)+O('k',134,96,23,25)+P('k','M100 116l12 26H88Z')+P('sk','M78 162v36M100 162v36M122 162v36')],
+ [/abobora/,0,()=>P('g','M92 50c0-24 8-34 22-40l10 12c-10 6-12 14-12 28Z')+O('d',56,124,50,74)+O('d',144,124,50,74)+O('c',100,124,54,76)+P('k','M60 112l16-26 16 26ZM108 112l16-26 16 26ZM52 142q48 26 96 0-14 34-48 34t-48-34Z')],
+ [/anjo/,2,()=>P('l','M76 96C30 50 2 76 10 116c8 32 40 34 66 16ZM124 96c46-46 74-20 66 20-8 32-40 34-66 16Z')+P('c','M100 84c26 0 34 40 50 116H50c16-76 24-116 50-116Z')+O('f',100,64,28)+P('b','M70 64c-4-46 64-46 60 0-10-14-20-20-30-20s-20 6-30 20Z')+`<ellipse cx="100" cy="14" rx="26" ry="7" fill="none" stroke="#ffd84a" stroke-width="6"/>`+O('k',90,66,3)+O('k',110,66,3)+O('f',100,126,12,14)],
+ [/cogumelo/,4,()=>P('w','M74 100h52c-4 40 4 70 14 100H60c10-30 18-60 14-100Z')+P('c','M8 104C8 40 50 8 100 8s92 32 92 96q-92 28-184 0Z')+O('w',62,60,15)+O('w',116,38,13)+O('w',148,78,14)+O('w',94,88,11)],
+ [/balao|baloes/,0,()=>P('b','M78 164h44v36H78z')+P('sk','M60 124l22 42M140 124l-22 42')+P('c','M100 2c-52 0-80 34-76 72 4 30 34 42 46 62h60c12-20 42-32 46-62 4-38-24-72-76-72Z')+P('l','M100 2c-30 20-34 90-14 134h28c20-44 16-114-14-134Z')]
+];
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+/* O item que aparece primeiro na frase vence: "vaso de flor" vira vaso. */
+function acha(t){let b=null,at=1e9;for(const d of DES){const m=norm(t).match(d[0]);if(m&&m.index<at){b=d;at=m.index}}return b}
+function placa(t,cn=cor()[0]){ // item sem desenho: o próprio texto é impresso numa placa
+  const L=[];for(const w of t.split(/\s+/)){if(L.length&&(L.at(-1)+' '+w).length<=12)L[L.length-1]+=' '+w;else L.push(w)}
+  const n=L.length,m=Math.max(...L.map(l=>l.length)),z=Math.min(34,250/m),h=n*z*1.2+36,y=184-h;
+  return base+`<rect class="c" x="6" y="${y}" width="188" height="${h}" rx="16"/><rect x="14" y="${y+8}" width="172" height="${h-16}" rx="10" fill="none" stroke="var(--l)" stroke-width="3"/>`+L.map((l,i)=>`<text x="100" y="${y+18+z*.9+i*z*1.2}" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="${z}" fill="${/branco|laranja|amarelo|bege|rosa/.test(cn)?'#141414':'#fff'}">${esc(l)}</text>`).join('');
+}
+function tinge(g,[cn,c]){
+  g.style.setProperty('--c',c);g.style.setProperty('--d',`color-mix(in srgb,${c} 66%,${cn==='laranja'?'#9c1f00':cn==='amarelo'?'#9c5a00':'#141414'})`);g.style.setProperty('--l',cn==='branco'?'#e9dff0':`color-mix(in srgb,${c} 55%,#fff)`);
+}
+function camadas(q){for(const e of q.querySelectorAll('.c,.d,.g,.w'))for(const u of e.matches('.c')?['lay','sh']:['lay']){const n=e.cloneNode();n.removeAttribute('class');n.setAttribute('fill',`url(#${u})`);e.after(n)}}
+function mostruario(){
+  $('faz').innerHTML=FAZEMOS.map(([t,p,d,ex,foto])=>`<li>${foto?`<img src="${esc(foto)}" alt="${esc(t)}">`:`<svg viewBox="0 0 300 190" aria-hidden="true"><rect y="170" width="300" height="20" fill="#6b6d73"/><rect y="170" width="300" height="4" fill="#a3a5ab"/>${d.map(()=>'<g class="art"></g>').join('')}</svg>`}<h3>${t}</h3><p>${p}</p><div class="ex">${ex.map(x=>`<button type="button">${x}</button>`).join('')}</div></li>`).join('');
+  artes();
+}
+function artes(){
+  FAZEMOS.forEach(([,,d,,foto],i)=>{if(foto)return;const gs=$('faz').children[i].querySelectorAll('.art');
+    d.forEach(([t,x,h,c],j)=>{const g=gs[j],a=t[0]==='='?null:acha(t);tinge(g,CORES[c]);g.removeAttribute('transform');g.innerHTML=a?a[2](norm(t)):enfeite('Rodrigo');
+      const b=g.getBBox(),k=h/b.height;camadas(g);g.setAttribute('transform',`translate(${x-(b.x+b.width/2)*k} ${171-(b.y+b.height)*k}) scale(${k})`)})});
+}
+$('faz').onclick=e=>{if(e.target.tagName!=='BUTTON')return;
+  $('item').value=e.target.textContent;
+  $('item').dispatchEvent(new Event('input',{bubbles:true}));clearTimeout(tm);piece();
+  $('scene').scrollIntoView({block:'center'});tm=setTimeout(print,mexe()?700:0)};
+const CX=450;let escolheu=false,des=null;
+function piece(){
+  const t=item()||'Sua ideia',g=$('piece');des=acha(t);
+  if(!escolheu)$('cor'+(des?des[1]:0)).checked=true;
+  const [cn,c]=cor(),cm=+$('alt').value,nm=DES.indexOf(des)>=0&&DES.indexOf(des)<3?'':nome(),H=160+(cm-10)*3.4,bh=nm?38:0;
+  tinge(g,[cn,c]);
+  g.innerHTML=`<g id="shape">${des?des[2](norm(t)):placa(t)}</g>`;
+  const q=$('shape'),b=q.getBBox(),k=Math.min((H-bh)/b.height,320/b.width),w=b.width*k,h=b.height*k;
+  camadas(q);
+  q.setAttribute('transform',`translate(${CX-(b.x+b.width/2)*k} ${430-bh-(b.y+b.height)*k}) scale(${k})`);
+  const bw=Math.max(150,Math.min(230,w));
+  g.insertAdjacentHTML('afterbegin',`<path d="M${CX-w*.35} 430h${w*.7+24}l-12-10H${CX-w*.3}Z" fill="#141414" opacity=".25"/>`);
+  if(nm)g.insertAdjacentHTML('beforeend',`<rect class="d" x="${CX-bw/2}" y="392" width="${bw}" height="38" rx="6"/><rect class="c" x="${CX-bw/2}" y="392" width="${bw}" height="7" rx="3"/><text x="${CX}" y="420" text-anchor="middle" font-family="Pacifico,cursive" font-size="${Math.min(22,bw*1.6/nm.length)}" fill="${/branco|laranja|amarelo|bege|rosa/.test(cn)?'#141414':'#fff'}">${esc(nm)}</text>`);
+  top0=430-h-bh;half=Math.max(w,nm?bw:0)/2;
+  const x=Math.min(626,CX+half+16),mid=(top0+430)/2;
+  $('ruler').innerHTML=`<path d="M${x-6} ${top0}h12M${x-6} 429h12M${x} ${top0}V${mid-32}M${x} ${mid+32}V429" fill="none"/><text transform="translate(${x+6} ${mid}) rotate(-90)" text-anchor="middle" stroke="none" font-family="Rubik,sans-serif" font-weight="700" font-size="18">${cm} cm</text>`;
+  $('lo').textContent=cm+' cm';$('cn').textContent=cn;
+  const msg=des?'Desenho ilustrativo, só para dar uma ideia. Tem uma imagem de referência? Envie direto na conversa do WhatsApp.':'Este item ainda não tem desenho aqui, então imprimimos o nome dele. Envie uma imagem de referência na conversa do WhatsApp para receber o orçamento.';
+  if($('note').textContent!==msg)$('note').textContent=msg;
+  $('alt').parentElement.hidden=des===DES[0];$('ruler').style.display=des===DES[0]?'none':'';
+  links();
+}
+let top0=230,half=150,raf=0,tm=0;
+function print(){
+  cancelAnimationFrame(raf);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const t0=performance.now(),c=$('clip'),n=$('nozzle');
+  const f=t=>{const k=Math.min(1,(t-t0)/1400),y=432-(432-top0)*k;c.setAttribute('y',k<1?y:0);
+    n.setAttribute('opacity',k<1?1:0);n.setAttribute('transform',`translate(${CX+Math.sin(k*40)*half*.85} ${y})`);if(k<1)raf=requestAnimationFrame(f)};
+  raf=requestAnimationFrame(f);
+}
+let touched=false;
+const go=()=>{clearTimeout(tm);piece();print()};
+const later=()=>{touched=true;links();clearTimeout(tm);tm=setTimeout(go,650)};
+$('item').oninput=later;$('nome').oninput=later;
+for(const i of['item','nome'])$(i).onkeydown=e=>{if(e.key==='Enter'){go();e.target.blur()}};
+$('alt').oninput=()=>{touched=true;piece()};
+$('sw').onchange=()=>{escolheu=touched=true;go()};$('data').oninput=links;
+$('sug').innerHTML=['Árvore de Natal','Farol de Natal','Borboleta','Gato','Porta-canetas mecânico','Placa com nome'].map(t=>`<button type="button">${t}</button>`).join('');
+$('sug').onclick=e=>{if(e.target.tagName==='BUTTON'){$('item').value=e.target.textContent;$('item').dispatchEvent(new Event('input',{bubbles:true}));go()}};
+
+/* Links do WhatsApp */
+function links(){
+  const base='Olá! Vi o site da LuRo3D e quero um orçamento. Minha ideia é: ';
+  const c=escolheu||des?`, cor principal ${cor()[0]}`:'';
+  const mine=`${item()||'uma peça personalizada'}${c}${des===DES[0]?'':`, cerca de ${$('alt').value} cm de altura`}${nome()?`, com o nome "${nome()}"`:''}. Vou enviar uma imagem de referência por aqui.`;
+  const d=$('data').value.split('-').reverse().join('/');
+  for(const a of all('[data-wa]')){
+    let m=base;if(touched)m+=mine;
+    if(d)m=m.replace('Minha ideia é: ',`Preciso para ${d}. Minha ideia é: `);
+    a.href='https://wa.me/'+DADOS.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';
+  }
+}
+/* Brilhos no fundo: pontinhos que cintilam e flutuam atrás do texto. Só a parte visível da página é animada. */
+function brilhos(){
+  const vivos=new Set(),D=Math.min(devicePixelRatio||1,1.5);let volta=0,antes=0;
+  const cores=b=>{if(b.classList.contains('org'))return['255,255,255'];
+    const m=getComputedStyle(b).color.match(/[\d.]+/g)||[255];return +m[0]>128?['255,255,255','255,255,255','255,150,40']:[]};  // em fundo branco os pontos parecem sujeira, então ali não há brilho
+  const novo=(w,h)=>({x:Math.random()*w,y:Math.random()*h,r:.5+Math.random()*1.3,vx:(Math.random()-.5)*9,vy:(Math.random()-.5)*9,f:Math.random()*6.3,q:.6+Math.random()*2,c:Math.random()});
+  function pinta(o,dt,t){
+    const {g,w,h}=o;g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,w,h);if(!o.c.length)return;
+    for(const p of o.p){p.x=(p.x+p.vx*dt+w)%w;p.y=(p.y+p.vy*dt+h)%h;
+      const a=.1+.85*(.5+.5*Math.sin(p.f+t*p.q))**2;g.fillStyle=`rgba(${o.c[Math.floor(p.c*o.c.length)]},${a.toFixed(2)})`;
+      g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}
+  }
+  function quadro(ms){volta=0;if(!vivos.size)return;
+    if(ms-antes>30){const dt=Math.min(.1,(ms-antes)/1000);antes=ms;for(const o of vivos)pinta(o,dt,ms/1000)}
+    if(mexe())volta=requestAnimationFrame(quadro)}
+  const liga=()=>{if(!volta)volta=requestAnimationFrame(quadro)};
+  const obs=new Map();
+  const vista=new IntersectionObserver(l=>{for(const x of l){const o=obs.get(x.target);if(x.isIntersecting){o.c=cores(x.target);vivos.add(o)}else vivos.delete(o)}liga()});
+  const mede=new ResizeObserver(l=>{for(const x of l){const o=obs.get(x.target),w=x.target.clientWidth,h=x.target.clientHeight;if(w===o.w&&h===o.h)continue;
+    o.w=w;o.h=h;o.e.width=w*D;o.e.height=h*D;const q=Math.min(420,Math.round(w*h/(x.target.classList.contains('hero')?2600:4200)));
+    while(o.p.length<q)o.p.push(novo(w,h));o.p.length=q;o.c=cores(x.target);pinta(o,0,performance.now()/1000)}});
+  for(const b of all('.band')){const e=document.createElement('canvas');e.className='brilho';e.setAttribute('aria-hidden','true');b.prepend(e);
+    obs.set(b,{e,g:e.getContext('2d'),p:[],w:0,h:0,c:['255,255,255']});mede.observe(b);vista.observe(b)}
+  const tema=()=>{for(const [b,o] of obs){o.c=cores(b);pinta(o,0,0)}};
+  const trocou=new MutationObserver(tema);trocou.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tema);
+}
+title(TITULO);fill();piece();mostruario();animaTextos();brilhos();
+document.fonts?.load('100px Pacifico').then(()=>{piece();artes()}).catch(()=>{});
+}
+</script>
+</body>
+</html>
